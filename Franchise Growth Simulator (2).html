@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Franchise Growth Simulator</title>
+<meta name="claude:search" content="Interactive analyst tool that models the five-year cash flow, break-even month and return on investment of buying an education franchise in India. Compares 12 shortlisted test-prep, robotics and abacus brands. Editable assumptions, scenario switch, cash-flow chart and brand ranking. Similar to a franchise ROI calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f5;--sf:#fff;--ink:#14213d;--mut:#5b6678;--ln:#d5dbe5;--ac:#3730a3;--ok:#0f766e;--bad:#b42318;--soft:#e8eaf8;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1524;--sf:#192138;--ink:#e8ecf5;--mut:#9aa6bd;--ln:#2b3652;--ac:#9aa0ff;--ok:#4fd1b5;--bad:#ff8a7a;--soft:#232c4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1524;--sf:#192138;--ink:#e8ecf5;--mut:#9aa6bd;--ln:#2b3652;--ac:#9aa0ff;--ok:#4fd1b5;--bad:#ff8a7a;--soft:#232c4a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Georgia,serif;margin:0;letter-spacing:-.01em}
+header{padding:28px 20px 8px;max-width:1240px;margin:auto}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1}
+header p{margin:8px 0 0;color:var(--mut);max-width:70ch}
+.wrap{display:grid;grid-template-columns:300px 1fr;gap:20px;max-width:1240px;margin:auto;padding:16px 20px 40px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:16px}
+.side h2{font-size:1.05rem;margin-bottom:4px}
+.side small{color:var(--mut)}
+.brand{display:grid;grid-template-columns:1fr auto;gap:2px 8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:10px 4px;color:inherit;font:inherit;cursor:pointer}
+.brand:hover,.brand:focus-visible{background:var(--soft);outline:none}
+.brand[aria-current="true"]{background:var(--soft);box-shadow:inset 3px 0 var(--ac)}
+.brand b{font-weight:600}.brand span{color:var(--mut);font-size:.85rem}
+.brand .pb{grid-row:1/3;grid-column:2;text-align:right;font-weight:600;align-self:center}
+.main{display:grid;gap:16px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--sf);color:var(--ink);padding:8px 14px;font:inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ac);color:var(--bg)}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{border-left:3px solid var(--ac);padding:2px 12px}
+.kpi span{display:block;color:var(--mut);font-size:.9rem}
+.kpi b{font:700 1.55rem "Bricolage Grotesque",serif}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--mut)}
+input[type=number]{font:inherit;padding:8px;border:1px solid var(--ln);border-radius:6px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.note{font-size:.85rem;color:var(--mut);margin:8px 0 0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+tr.sel td{background:var(--soft)}
+tr.cmp{cursor:pointer}
+svg{width:100%;height:auto;display:block}
+.verdict{border-left:3px solid var(--ok);padding:4px 12px;margin:0}
+#pf td{text-align:left;white-space:normal;overflow-wrap:anywhere}
+#pf th{width:11em;white-space:nowrap}
+#pf a{color:var(--ac)}
+.hd{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+#ar td,#ar th,#ai td,#ai th{text-align:left;white-space:normal;vertical-align:top}
+#ai input{max-width:9em}
+#bi td,#bi th,#bs td,#bs th{text-align:left;white-space:normal;vertical-align:top}
+#bi input{max-width:9em}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0}
+.bar span{width:10em;flex:none}
+.bar i{display:block;height:12px;background:var(--ac);border-radius:3px;flex:0 1 auto}
+</style>
+</head>
+<body>
+<header>
+<div class="hd"><h1>Franchise growth simulator</h1><div class="seg" id="th" role="group" aria-label="Theme"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+<p>Pick a brand, adjust the assumptions and see when the money comes back. Investment and royalty figures come from franchisor listings. Student numbers, fees and costs are placeholders that you should replace with each franchisor’s own data.</p>
+</header>
+<div class="wrap">
+<aside class="card side">
+<h2>Brands ranked by payback</h2>
+<small>Uses the scenario and centre count you set.</small>
+<div id="list" role="list"></div>
+</aside>
+<main class="main">
+<section class="card top">
+<h2 id="bn"></h2>
+<div class="seg" role="group" aria-label="Scenario">
+<button data-s="0.7">Cautious</button><button data-s="1">Base</button><button data-s="1.3">Strong</button>
+</div>
+</section>
+<section class="card kpis" id="kpis" aria-live="polite"></section>
+<section class="card"><h3>Brand details</h3><div class="scroll"><table id="pf"></table></div><p class="note">From franchisor listings on Franchise India and similar sites. Phone, email and unconfirmed cities still need to be filled in.</p></section>
+<section class="card"><h3>Cumulative cash over 5 years</h3><div id="chart"></div><p class="verdict" id="vd"></p></section>
+<section class="card"><h3>Assumptions</h3>
+<div class="ctl" id="ctl"></div>
+<p class="note" id="rn"></p></section>
+<section class="card"><h3>Year by year</h3><div class="scroll"><table id="yt"></table></div></section>
+<section class="card"><h3>Pune demand by area</h3>
+<p class="note">No public source says how many people are interested, area by area. The first table shows signs of demand from listing sites and competitor pages: counts of institutes and what they say about their own areas. Treat it as a starting guide. The second table is where you enter your own enquiry counts to rank areas by real interest.</p>
+<div class="scroll"><table id="ar"></table></div>
+<p class="note">Listing counts differ between sites: about 140 to 400 IELTS institutes in Pune depending on the site, and 168 coding and robotics classes across 33 localities on LyfSkills. IELTS test centres: British Council Pune (FC Road) and IDP Pune (Camp and Baner).</p>
+<h3>Your enquiry counts</h3>
+<div class="scroll"><table id="ai"></table></div>
+<div id="ab"></div></section>
+<section class="card"><h3>Interested persons by brand and area</h3>
+<p class="note">Pick a brand on the left, then enter how many people in each area have shown interest in its product. Numbers are not saved, so they reset when you reload the page.</p>
+<div class="scroll"><table id="bi"></table></div>
+<p class="note" id="bt"></p>
+<h3>Summary for all brands</h3>
+<div class="scroll"><table id="bs"></table></div></section>
+<section class="card"><h3>All brands side by side</h3><div class="scroll"><table id="ct"></table></div>
+<p class="note">Select a row to open that brand. Royalty marked as assumed was not stated in the listing and is set to 15 percent.</p></section>
+</main>
+</div>
+<script>
+const B=[
+{n:"Elite IELTS & Immigration",v:"Test prep",inv:1.25,roy:15,ra:1,rs:5000,st:30,ox:50000,xs:10,xv:20000},
+{n:"English Pillars",v:"Test prep",inv:15,roy:15,ra:1,rs:5000,st:60,ox:120000,xs:10,xv:20000},
+{n:"My EdTeK Partner",v:"Test prep",inv:25,roy:12,rs:5000,st:80,ox:180000,xs:10,xv:20000},
+{n:"E School",v:"Test prep",inv:40,roy:20,rs:5500,st:100,ox:250000,xs:10,xv:20000},
+{n:"Spearhead International",v:"Test prep",inv:25,roy:15,ra:1,rs:5000,st:70,ox:150000,xs:10,xv:20000},
+{n:"Mektricals",v:"Robotics",inv:1.25,roy:20,rs:1500,st:60,ox:40000,xs:0,xv:0},
+{n:"Android Robo",v:"Robotics",inv:3.5,roy:15,rs:1500,st:70,ox:50000,xs:0,xv:0},
+{n:"SP Robotics Maker Lab",v:"Robotics",inv:4,roy:15,ra:1,rs:1800,st:70,ox:60000,xs:0,xv:0},
+{n:"Mechatron Robotics",v:"Robotics",inv:3.5,roy:15,ra:1,rs:1800,st:60,ox:50000,xs:0,xv:0},
+{n:"Indian Abacus",v:"Abacus",inv:2.5,roy:15,ra:1,rs:1000,st:80,ox:35000,xs:0,xv:0},
+{n:"Smart Kids Creations",v:"Abacus",inv:1.25,roy:15,rs:1000,st:80,ox:30000,xs:0,xv:0},
+{n:"Skill Savvy Institute",v:"Career skills",inv:15,roy:35,rs:4000,st:50,ox:120000,xs:0,xv:0}];
+const F=[["units","Centres to buy",1,10],["inv","Investment per centre (₹ lakh)",0,200],["roy","Royalty (% of revenue)",0,70],["st","Paying students per centre at maturity",0,500],["rs","Revenue per student per month (₹)",0,20000],["ox","Fixed cost per centre per month (₹)",0,1000000],["ramp","Months to reach full students",1,36],["g","Yearly student growth (%)",-20,50],["xs","Students who become Dream Catalyzer clients per year (%)",0,100],["xv","Profit per Dream Catalyzer client (₹)",0,200000]];
+const P=[
+["High","IELTS coaching and test preparation","Immigration services alongside coaching","₹50K–2L","To confirm","To confirm","https://www.franchiseindia.com/brands/elite-ielts-and-immigration-services.38297"],
+["High","Spoken English, IELTS, PTE, TOEFL, GRE, GMAT, SAT courses","Operating manuals and franchisee training at head office","₹10–20L","Amritsar","Punjab","https://www.franchiseindia.com/brands/English-Pillars.27525"],
+["High","Online prep for IELTS, PTE, OET, TOEFL, CELPIP","Training material, instant assessments, personalised feedback","₹20–30L, 12% royalty","To confirm","To confirm","https://franchiseindia.com/brands/my-edtek-partner.75021"],
+["Medium","IELTS, PTE, OET, CELPIP, computer-delivered IELTS, Spoken English","Coaching with British Council and IDP partner recognition","₹30–50L, 20% royalty","To confirm","To confirm","https://www.franchiseindia.com/brands/e-school.36120"],
+["Medium","IELTS-only coaching","Classroom coaching","₹20–30L","Mohali","Punjab","https://www.franchiseindia.com/amp/brands/spearhead-international.43034"],
+["High","Robotics kits and Mekart Lab platform (AI, coding, AR/VR, IoT)","STEM training at 80+ centres","₹50K–2L, 20% royalty","To confirm","To confirm","https://franchiseindia.com/brands/mektricals.62598"],
+["High","Robotics and coding courses","Tech labs and maker spaces in schools","₹2–5L, 15% royalty","To confirm","To confirm","https://www.franchiseindia.com/brands/android-robo.110779"],
+["Medium","Robotics and coding centres for ages 7 to 17+","Hands-on training, school partnerships","₹3–5L","Bengaluru","Karnataka","https://www.franchiseindia.com/brands/sp-robotics-maker-lab.72395"],
+["Medium","Robotics, AI, IoT, coding, Arduino kits","Project-based learning","₹2–5L","To confirm","To confirm","Search Mechatron Robotics franchise"],
+["Low","Abacus mental maths courses","Monthly coaching, extra programs to add income","₹50K–10L","To confirm","To confirm","https://www.franchiseindia.com/amp/brands/Indian-Abacus.14079"],
+["Low","Abacus, Vedic maths, memory, handwriting, English","Kids' skill classes","₹50K–2L, 10–20% royalty","To confirm","To confirm","https://www.franchiseindia.com/brands/Smart-Kids.11314"],
+["Medium","Robotics, technical training, AI","Live-project training for job-ready skills","₹10–20L, 35% royalty","To confirm","To confirm","https://www.franchiseindia.com/brands/skill-savvy-institute.110936"]];
+let s={i:0,sc:1};
+const $=id=>document.getElementById(id);
+const money=n=>{const a=Math.abs(n),sg=n<0?"-":"";return a>=1e7?sg+"₹"+(a/1e7).toFixed(2)+" Cr":sg+"₹"+(a/1e5).toFixed(1)+" L"};
+function load(i){const b=B[i];s={i,sc:s.sc,units:s.units||1,inv:b.inv,roy:b.roy,st:b.st,rs:b.rs,ox:b.ox,ramp:s.ramp||6,g:s.g==null?10:s.g,xs:b.xs,xv:b.xv}}
+function sim(p){let cum=-p.inv*1e5*p.units,out=[],pb=null,R=0,Y=[];
+for(let m=1;m<=60;m++){const yr=Math.floor((m-1)/12),rf=Math.min(1,m/p.ramp);
+const stu=p.st*p.sc*rf*Math.pow(1+p.g/100,yr)*p.units,rev=stu*p.rs,ry=rev*p.roy/100,ox=p.ox*p.units,cx=stu*p.xs/100/12*p.xv,net=rev-ry-ox+cx;
+cum+=net;out.push(cum);if(pb==null&&cum>=0)pb=m;
+const y=Y[yr]||(Y[yr]={rev:0,ry:0,ox:0,cx:0,net:0});y.rev+=rev;y.ry+=ry;y.ox+=ox;y.cx+=cx;y.net+=net;y.cum=cum;y.st=stu}
+const inv=p.inv*1e5*p.units;return{out,pb,Y,inv,roi:(cum+inv)/inv*100-100+100,cum}}
+function chart(r){const W=640,H=250,P=44,mn=Math.min(...r.out,-r.inv),mx=Math.max(...r.out,1),X=m=>P+(m-1)/59*(W-P-10),Yy=v=>H-24-(v-mn)/(mx-mn)*(H-24-14);
+const pts=r.out.map((v,i)=>X(i+1)+","+Yy(v)).join(" "),z=Yy(0);
+let t="";for(let k=1;k<=5;k++){t+=`<text x="${X(k*12)}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--mut)">Year ${k}</text>`}
+const pm=r.pb?`<circle cx="${X(r.pb)}" cy="${z}" r="5" fill="var(--ok)"/><text x="${X(r.pb)}" y="${z-10}" font-size="12" text-anchor="middle" fill="var(--ok)">Break-even, month ${r.pb}</text>`:"";
+$("chart").innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative cash flow over 60 months"><line x1="${P}" x2="${W-10}" y1="${z}" y2="${z}" stroke="var(--ln)" stroke-width="1.5"/><text x="4" y="${z+4}" font-size="11" fill="var(--mut)">₹0</text><text x="4" y="${Yy(mn)+4}" font-size="11" fill="var(--bad)">${money(mn)}</text><text x="4" y="${Yy(mx)+4}" font-size="11" fill="var(--ok)">${money(mx)}</text><polyline points="${pts}" fill="none" stroke="var(--ac)" stroke-width="2.5"/>${pm}${t}</svg>`}
+function render(){const b=B[s.i],r=sim(s);$("bn").textContent=b.n+" ("+b.v+")";
+const p=P[s.i];$("pf").innerHTML=[["Priority",p[0]],["Company",b.n],["Vertical",b.v],["Product",p[1]],["Service",p[2]],["Investment (listing)",p[3]],["City",p[4]],["State",p[5]],["Phone and email","To be added"],["Website",p[6].indexOf("http")==0?`<a href="${p[6]}" target="_blank" rel="noopener">${p[6]}</a>`:p[6]]].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join("");
+document.querySelectorAll(".seg button[data-s]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.s===s.sc));
+const last=r.Y[4],roi=(r.cum+r.inv)/r.inv*100;
+$("kpis").innerHTML=[["Money you put in",money(r.inv),""],["Break-even",r.pb?"Month "+r.pb:"Beyond year 5",r.pb?"pos":"neg"],["Cash after 5 years",money(r.cum),r.cum>=0?"pos":"neg"],["Net gain on investment",Math.round(r.cum/r.inv*100)+"%",r.cum>=0?"pos":"neg"],["Monthly profit in year 5",money(last.net/12),last.net>=0?"pos":"neg"]].map(k=>`<div class="kpi"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join("");
+chart(r);biSync();
+const ryT=r.Y.reduce((a,y)=>a+y.ry,0),rvT=r.Y.reduce((a,y)=>a+y.rev,0),cxT=r.Y.reduce((a,y)=>a+y.cx,0);
+$("vd").textContent=(r.pb?`Money is back in ${r.pb} months.`:"Money is not back within 5 years.")+` Royalty takes ${Math.round(ryT/rvT*100)}% of revenue, about ${money(ryT)} over 5 years.`+(cxT>0?` Cross-sell to Dream Catalyzer adds ${money(cxT)}.`:"")+` The result depends most on how fast students enrol, so test that first.`;
+$("rn").textContent=b.ra?"Royalty for this brand was not stated in the listing, so 15% is assumed. Ask the franchisor.":"Royalty and investment are from the franchisor listing. Students, fees and costs are placeholders.";
+$("yt").innerHTML="<tr><th>Year</th><th>Students</th><th>Revenue</th><th>Royalty</th><th>Fixed costs</th><th>Cross-sell</th><th>Net</th><th>Cumulative</th></tr>"+r.Y.map((y,i)=>`<tr><td>Year ${i+1}</td><td>${Math.round(y.st)}</td><td>${money(y.rev)}</td><td>${money(-y.ry)}</td><td>${money(-y.ox)}</td><td>${money(y.cx)}</td><td class="${y.net>=0?"pos":"neg"}">${money(y.net)}</td><td class="${y.cum>=0?"pos":"neg"}">${money(y.cum)}</td></tr>`).join("");
+const rows=B.map((x,i)=>{const p={...s,i,inv:x.inv,roy:x.roy,st:x.st,rs:x.rs,ox:x.ox,xs:x.xs,xv:x.xv},q=sim(p);return{i,x,q}}).sort((a,c)=>(a.q.pb||99)-(c.q.pb||99)||c.q.cum-a.q.cum);
+$("list").innerHTML=rows.map(o=>`<button class="brand" data-i="${o.i}" ${o.i===s.i?'aria-current="true"':""}><b>${o.x.n}</b><span>${o.x.v}, ${money(o.x.inv*1e5*s.units)}</span><div class="pb ${o.q.pb?"pos":"neg"}">${o.q.pb?o.q.pb+" mo":"5 yr+"}</div></button>`).join("");
+$("ct").innerHTML="<tr><th>Brand</th><th>Investment</th><th>Royalty</th><th>Break-even</th><th>5-year cash</th><th>Net gain</th></tr>"+rows.map(o=>`<tr class="cmp ${o.i===s.i?"sel":""}" data-i="${o.i}"><td>${o.x.n}</td><td>${money(o.x.inv*1e5*s.units)}</td><td>${o.x.roy}%${o.x.ra?" (assumed)":""}</td><td>${o.q.pb?"Month "+o.q.pb:"After year 5"}</td><td class="${o.q.cum>=0?"pos":"neg"}">${money(o.q.cum)}</td><td>${Math.round(o.q.cum/o.q.inv*100)}%</td></tr>`).join("")}
+function build(){$("ctl").innerHTML=F.map(f=>`<label>${f[1]}<input type="number" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" step="any"></label>`).join("");sync()}
+function sync(){document.querySelectorAll("#ctl input").forEach(e=>e.value=s[e.dataset.k])}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-i],[data-s]");if(!t)return;if(t.dataset.s){s.sc=+t.dataset.s}else{load(+t.dataset.i);sync()}render()});
+document.addEventListener("input",e=>{const k=e.target.dataset.k;if(!k)return;const v=parseFloat(e.target.value);s[k]=isNaN(v)?0:v;if(k==="ramp"&&s.ramp<1)s.ramp=1;render()});
+function setTheme(t){document.documentElement.setAttribute("data-theme",t);document.querySelectorAll("#th button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===t))}
+$("th").addEventListener("click",e=>{const t=e.target.closest("button");if(t)setTheme(t.dataset.t)});
+setTheme(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+const A=[
+["Hinjewadi","A competitor calls it the largest IELTS demand pocket in Pune because of the IT campuses. Evening and weekend batches sell well there.","IT hub with large software campuses. No count of centres found."],
+["Wakad","A competitor says strong housing density keeps weekend batches full. My Story Abroad is listed here.","8 verified coding and robotics classes, including Mechatron Robotics."],
+["Pimple Saudagar and Pimpri-Chinchwad","KS Institute, Tyagi Classes and IMS Pimpri are listed.","81 verified classes across Pimpri-Chinchwad. Chinchwad has the most (10), Pimple Saudagar has 3. Mechatron Robotics is present."],
+["Baner, Aundh and Balewadi","IDP has a centre in Baner. Inspiring English Speaking Centre is listed here.","Many robotics academies listed in Baner, including Lydnow Robotics (head office)."],
+["Kothrud","At least 7 IELTS institutes in the listing pages I saw.","Lydnow Robotics has a centre here."],
+["Hadapsar and Magarpatta","At least 4 IELTS institutes listed (Dipak's Academy, Success Guru, Speakwell, Access Institute).","No centre count found. Online kit-based classes deliver here."],
+["Kharadi and Viman Nagar","Named as covered areas by competitors. No centre count found.","Boston Institute of Analytic (Kharadi) is listed. Lydnow Robotics has a Viman Nagar centre."]];
+let E=A.map(()=>[0,0]);
+function bars(){$("ab").innerHTML=[["Test prep",0],["Robotics and coding",1]].map(([t,v])=>{const tot=E.reduce((x,r)=>x+r[v],0);if(!tot)return `<p class="note">${t}: enter enquiry counts above to see which areas lead.</p>`;return `<h3>${t}: share of ${tot} enquiries</h3>`+A.map((a,i)=>[a[0],E[i][v]]).sort((x,y)=>y[1]-x[1]).map(r=>`<div class="bar"><span>${r[0]}</span><i style="width:${r[1]/tot*100}%;min-width:2px"></i><b>${Math.round(r[1]/tot*100)}% (${r[1]})</b></div>`).join("")}).join("")}
+function areas(){$("ar").innerHTML="<tr><th>Area</th><th>Test prep (IELTS, PTE)</th><th>Robotics and coding</th></tr>"+A.map(a=>`<tr><td>${a[0]}</td><td>${a[1]}</td><td>${a[2]}</td></tr>`).join("");$("ai").innerHTML="<tr><th>Area</th><th>Test prep enquiries</th><th>Robotics enquiries</th></tr>"+A.map((a,i)=>`<tr><td>${a[0]}</td><td><input type="number" min="0" data-a="${i}" data-v="0" aria-label="Test prep enquiries, ${a[0]}"></td><td><input type="number" min="0" data-a="${i}" data-v="1" aria-label="Robotics enquiries, ${a[0]}"></td></tr>`).join("");bars()}
+document.addEventListener("input",e=>{const a=e.target.dataset.a;if(a==null)return;E[a][+e.target.dataset.v]=Math.max(0,parseFloat(e.target.value)||0);bars()});
+areas();
+let I=B.map(()=>A.map(()=>0)),bb=-1;
+function biSync(){if(bb===s.i)return;bb=s.i;$("bi").innerHTML="<tr><th>Brand</th><th>Product</th><th>Area</th><th>Interested persons</th></tr>"+A.map((a,j)=>`<tr><td>${B[s.i].n}</td><td>${P[s.i][1]}</td><td>${a[0]}</td><td><input type="number" min="0" data-bi="${j}" value="${I[s.i][j]||""}" aria-label="Interested persons in ${a[0]}"></td></tr>`).join("");sumBi()}
+function sumBi(){const t=I[s.i].reduce((x,y)=>x+y,0);$("bt").textContent="Total for this brand: "+t+" interested persons";$("bs").innerHTML="<tr><th>Brand</th><th>Product</th><th>Interested persons</th><th>Top area</th></tr>"+B.map((b,i)=>{const tot=I[i].reduce((x,y)=>x+y,0),m=Math.max(...I[i]);return `<tr><td>${b.n}</td><td>${P[i][1]}</td><td>${tot||"Not entered"}</td><td>${tot?A[I[i].indexOf(m)][0]:"Not entered"}</td></tr>`}).join("")}
+document.addEventListener("input",e=>{const j=e.target.dataset.bi;if(j==null)return;I[s.i][j]=Math.max(0,parseFloat(e.target.value)||0);sumBi()});
+load(0);build();render();
+</script>
+</body>
+</html>
