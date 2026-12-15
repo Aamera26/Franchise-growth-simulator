@@ -60,6 +60,7 @@ svg{width:100%;height:auto;display:block}
 #ai input{max-width:9em}
 #bi td,#bi th,#bs td,#bs th{text-align:left;white-space:normal;vertical-align:top}
 #bi input{max-width:9em}
+input[type=range]{width:100%;accent-color:var(--ac)}
 .bar{display:flex;align-items:center;gap:8px;margin:4px 0}
 .bar span{width:10em;flex:none}
 .bar i{display:block;height:12px;background:var(--ac);border-radius:3px;flex:0 1 auto}
@@ -84,6 +85,10 @@ svg{width:100%;height:auto;display:block}
 </div>
 </section>
 <section class="card kpis" id="kpis" aria-live="polite"></section>
+<section class="card"><h3>If admissions change</h3>
+<label>Admissions compared with plan: <b id="adv"></b><input type="range" id="adj" min="-60" max="60" step="5" aria-label="Admissions compared with plan, percent"></label>
+<div class="scroll"><table id="sn"></table></div>
+<p class="note">Revenue and royalty fall with admissions. Fixed costs such as rent and salaries do not, so profit falls faster than revenue. The three buttons at the top set this slider to -30%, 0% and +30%.</p></section>
 <section class="card"><h3>Brand details</h3><div class="scroll"><table id="pf"></table></div><p class="note">From franchisor listings on Franchise India and similar sites. Phone, email and unconfirmed cities still need to be filled in.</p></section>
 <section class="card"><h3>Cumulative cash over 5 years</h3><div id="chart"></div><p class="verdict" id="vd"></p></section>
 <section class="card"><h3>Assumptions</h3>
@@ -154,8 +159,9 @@ function render(){const b=B[s.i],r=sim(s);$("bn").textContent=b.n+" ("+b.v+")";
 const p=P[s.i];$("pf").innerHTML=[["Priority",p[0]],["Company",b.n],["Vertical",b.v],["Product",p[1]],["Service",p[2]],["Investment (listing)",p[3]],["City",p[4]],["State",p[5]],["Phone and email","To be added"],["Website",p[6].indexOf("http")==0?`<a href="${p[6]}" target="_blank" rel="noopener">${p[6]}</a>`:p[6]]].map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td></tr>`).join("");
 document.querySelectorAll(".seg button[data-s]").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.s===s.sc));
 const last=r.Y[4],roi=(r.cum+r.inv)/r.inv*100;
-$("kpis").innerHTML=[["Money you put in",money(r.inv),""],["Break-even",r.pb?"Month "+r.pb:"Beyond year 5",r.pb?"pos":"neg"],["Cash after 5 years",money(r.cum),r.cum>=0?"pos":"neg"],["Net gain on investment",Math.round(r.cum/r.inv*100)+"%",r.cum>=0?"pos":"neg"],["Monthly profit in year 5",money(last.net/12),last.net>=0?"pos":"neg"]].map(k=>`<div class="kpi"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join("");
-chart(r);biSync();
+const bs0=sim({...s,sc:1}),rv=r.Y.reduce((a,y)=>a+y.rev,0),nt=r.Y.reduce((a,y)=>a+y.net,0),rv0=bs0.Y.reduce((a,y)=>a+y.rev,0),nt0=bs0.Y.reduce((a,y)=>a+y.net,0),dl=(x,y)=>y?" ("+Math.round((x-y)/Math.abs(y)*100)+"% vs plan)":"";
+$("kpis").innerHTML=[["Money you put in",money(r.inv),""],["Revenue over 5 years"+(s.sc!==1?dl(rv,rv0):""),money(rv),""],["Profit before investment, 5 years"+(s.sc!==1?dl(nt,nt0):""),money(nt),nt>=0?"pos":"neg"],["Break-even",r.pb?"Month "+r.pb:"Beyond year 5",r.pb?"pos":"neg"],["Cash after 5 years",money(r.cum),r.cum>=0?"pos":"neg"],["Net gain on investment",Math.round(r.cum/r.inv*100)+"%",r.cum>=0?"pos":"neg"],["Monthly profit in year 5",money(last.net/12),last.net>=0?"pos":"neg"]].map(k=>`<div class="kpi"><span>${k[0]}</span><b class="${k[2]}">${k[1]}</b></div>`).join("");
+chart(r);biSync();sens();
 const ryT=r.Y.reduce((a,y)=>a+y.ry,0),rvT=r.Y.reduce((a,y)=>a+y.rev,0),cxT=r.Y.reduce((a,y)=>a+y.cx,0);
 $("vd").textContent=(r.pb?`Money is back in ${r.pb} months.`:"Money is not back within 5 years.")+` Royalty takes ${Math.round(ryT/rvT*100)}% of revenue, about ${money(ryT)} over 5 years.`+(cxT>0?` Cross-sell to Dream Catalyzer adds ${money(cxT)}.`:"")+` The result depends most on how fast students enrol, so test that first.`;
 $("rn").textContent=b.ra?"Royalty for this brand was not stated in the listing, so 15% is assumed. Ask the franchisor.":"Royalty and investment are from the franchisor listing. Students, fees and costs are placeholders.";
@@ -187,6 +193,8 @@ let I=B.map(()=>A.map(()=>0)),bb=-1;
 function biSync(){if(bb===s.i)return;bb=s.i;$("bi").innerHTML="<tr><th>Brand</th><th>Product</th><th>Area</th><th>Interested persons</th></tr>"+A.map((a,j)=>`<tr><td>${B[s.i].n}</td><td>${P[s.i][1]}</td><td>${a[0]}</td><td><input type="number" min="0" data-bi="${j}" value="${I[s.i][j]||""}" aria-label="Interested persons in ${a[0]}"></td></tr>`).join("");sumBi()}
 function sumBi(){const t=I[s.i].reduce((x,y)=>x+y,0);$("bt").textContent="Total for this brand: "+t+" interested persons";$("bs").innerHTML="<tr><th>Brand</th><th>Product</th><th>Interested persons</th><th>Top area</th></tr>"+B.map((b,i)=>{const tot=I[i].reduce((x,y)=>x+y,0),m=Math.max(...I[i]);return `<tr><td>${b.n}</td><td>${P[i][1]}</td><td>${tot||"Not entered"}</td><td>${tot?A[I[i].indexOf(m)][0]:"Not entered"}</td></tr>`}).join("")}
 document.addEventListener("input",e=>{const j=e.target.dataset.bi;if(j==null)return;I[s.i][j]=Math.max(0,parseFloat(e.target.value)||0);sumBi()});
+function sens(){const d0=Math.round((s.sc-1)*100);$("adv").textContent=(d0>0?"+":"")+d0+"%";$("adj").value=d0;$("sn").innerHTML="<tr><th>Admissions vs plan</th><th>5-year revenue</th><th>5-year profit before investment</th><th>Break-even</th></tr>"+[-40,-20,0,20].map(d=>{const q=sim({...s,sc:1+d/100}),rv=q.Y.reduce((a,y)=>a+y.rev,0),nt=q.Y.reduce((a,y)=>a+y.net,0);return `<tr><td>${d>0?"+":""}${d}%</td><td>${money(rv)}</td><td class="${nt>=0?"pos":"neg"}">${money(nt)}</td><td>${q.pb?"Month "+q.pb:"After year 5"}</td></tr>`}).join("")}
+document.addEventListener("input",e=>{if(e.target.id!=="adj")return;s.sc=1+e.target.value/100;render()});
 load(0);build();render();
 </script>
 </body>
